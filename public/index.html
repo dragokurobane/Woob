@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0c12">
+<title>วูบ · แชทข้อความหายเอง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0c12;--card:#14141c;--line:#24242f;--text:#f1f1f6;--mute:#8a8a9b;--acc:#a99bff;--ink:#14112b}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.55 'Noto Sans Thai',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:540px;margin:0 auto;padding:28px 16px 48px;display:flex;flex-direction:column;gap:14px}
+.brand{text-align:center;padding:20px 0 6px}
+.brand svg{width:44px;height:44px}
+.brand h1{font-size:30px;font-weight:700;letter-spacing:-.01em;margin-top:6px}
+.brand p{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:15px;font-weight:700}
+input,select{width:100%;background:#0f0f16;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{border:1px solid var(--line);background:#1c1c27;border-radius:12px;padding:12px 18px;font-weight:500;white-space:nowrap}
+.btn:hover{background:#252533}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--ink);font-weight:700}
+.btn.pri:hover{filter:brightness(.93)}
+.row{display:flex;gap:8px}
+.field{display:flex;flex-direction:column;gap:6px;color:var(--mute);font-size:13px}
+.check{flex-direction:row;align-items:center;gap:10px;color:var(--text);font-size:14px}
+.check input{width:18px;height:18px;accent-color:var(--acc);padding:0}
+#code{text-transform:uppercase;letter-spacing:.2em;text-align:center;font-weight:700}
+.rooms{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.rooms button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#0f0f16;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.rooms button:hover{border-color:var(--acc)}
+.rooms .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.rooms small,.empty{color:var(--mute);font-size:13px}
+.empty{text-align:center;padding:8px 0}
+#chat{height:100dvh;max-width:720px;margin:0 auto;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.top .info{flex:1;min-width:0}
+.top h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.top small{color:var(--mute)}
+.icon{border:1px solid var(--line);background:#1c1c27;border-radius:10px;padding:8px 12px;font-size:13px}
+.icon:hover{background:#252533}
+#msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:8px 12px;transition:opacity .35s,transform .35s}
+.m.me{align-self:flex-end;background:var(--acc);border-color:var(--acc);color:var(--ink);border-radius:16px 16px 4px 16px}
+.m b{display:block;font-size:12px;color:var(--acc)}
+.m.me b{display:none}
+.m p{white-space:pre-wrap;overflow-wrap:anywhere}
+.m time{display:block;font-size:11px;opacity:.55;text-align:right}
+.m.gone{opacity:0;transform:scale(.94)}
+.sys{align-self:center;color:var(--mute);font-size:12px}
+.bar{display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#272735;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9}
+@media (prefers-reduced-motion:reduce){.m{transition:none}}
+</style>
+</head>
+<body>
+
+<main id="home" class="wrap">
+  <header class="brand">
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="22" stroke="#a99bff" stroke-opacity=".25" stroke-width="2"/><circle cx="24" cy="24" r="14" stroke="#a99bff" stroke-opacity=".55" stroke-width="2"/><circle cx="24" cy="24" r="6" fill="#a99bff"/></svg>
+    <h1>วูบ</h1>
+    <p>แชทแป๊บเดียว ข้อความหายเอง ไม่ต้องสมัคร</p>
+  </header>
+
+  <label class="field"><span>ชื่อเล่นของคุณ</span><input id="nick" maxlength="20" autocomplete="off"></label>
+
+  <div class="row">
+    <button class="btn pri" id="openCreate" style="flex:1">สร้างห้องแชท</button>
+  </div>
+
+  <form id="createForm" class="card" hidden>
+    <label class="field"><span>ชื่อห้อง</span><input id="rname" maxlength="30" placeholder="เช่น ก๊วนเย็นนี้" autocomplete="off"></label>
+    <label class="field"><span>ข้อความหายภายใน</span>
+      <select id="ttl"><option value="30">30 วินาที</option><option value="300" selected>5 นาที</option><option value="3600">1 ชั่วโมง</option></select>
+    </label>
+    <label class="field check"><input type="checkbox" id="pub" checked><span>ให้คนอื่นค้นหาห้องนี้เจอ</span></label>
+    <button class="btn pri">สร้างและเข้าห้อง</button>
+  </form>
+
+  <form id="joinForm" class="card">
+    <h2>เข้าห้องด้วยรหัส</h2>
+    <div class="row">
+      <input id="code" maxlength="6" placeholder="รหัส 6 ตัว" autocomplete="off" autocapitalize="characters">
+      <button class="btn">เข้าห้อง</button>
+    </div>
+  </form>
+
+  <section class="card">
+    <h2>ค้นหาห้อง</h2>
+    <input id="q" type="search" placeholder="พิมพ์ชื่อห้องหรือรหัส" autocomplete="off">
+    <ul id="list" class="rooms"></ul>
+  </section>
+</main>
+
+<section id="chat" hidden>
+  <div class="top">
+    <button class="icon" id="back" aria-label="ออกจากห้อง">ออก</button>
+    <div class="info"><h2 id="title"></h2><small id="meta"></small></div>
+    <button class="icon" id="share">คัดลอกลิงก์</button>
+  </div>
+  <div id="msgs" aria-live="polite"></div>
+  <form class="bar" id="sendForm">
+    <input id="text" maxlength="500" placeholder="พิมพ์ข้อความ" autocomplete="off">
+    <button class="btn pri">ส่ง</button>
+  </form>
+</section>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const socket = io();
+let room = null, count = 1;
+
+const TTL = { 30: '30 วินาที', 300: '5 นาที', 3600: '1 ชั่วโมง' };
+const nickEl = $('#nick');
+try { nickEl.value = localStorage.getItem('nick') || ''; } catch (e) {}
+if (!nickEl.value) nickEl.value = 'ผู้ใช้' + Math.floor(100 + Math.random() * 900);
+const nick = () => {
+  const n = nickEl.value.trim() || 'ผู้ใช้';
+  try { localStorage.setItem('nick', n); } catch (e) {}
+  return n;
+};
+
+let tt;
+function toast(t) {
+  clearTimeout(tt);
+  let el = $('#toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.append(el); }
+  el.textContent = t;
+  tt = setTimeout(() => el.remove(), 2600);
+}
+
+function showHome() {
+  room = null;
+  $('#chat').hidden = true;
+  $('#home').hidden = false;
+  history.replaceState(null, '', location.pathname);
+  search();
+}
+
+function setMeta() {
+  $('#meta').textContent = count + ' คนในห้อง · รหัส ' + room.code + ' · ข้อความหายใน ' + TTL[room.ttl];
+}
+
+function join(code, quiet) {
+  socket.emit('join', { code: String(code).trim(), nick: nick() }, res => {
+    if (!res.ok) {
+      toast('ไม่พบห้องนี้ ตรวจสอบรหัสอีกครั้ง');
+      if (room) showHome();
+      return;
+    }
+    room = res.room; count = res.count;
+    $('#home').hidden = true;
+    $('#chat').hidden = false;
+    $('#title').textContent = room.name;
+    setMeta();
+    $('#msgs').innerHTML = '';
+    res.msgs.forEach(addMsg);
+    history.replaceState(null, '', '#' + room.code);
+    if (!quiet) $('#text').focus();
+  });
+}
+
+function push(el, force) {
+  const box = $('#msgs');
+  const near = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+  box.append(el);
+  if (near || force) box.scrollTop = box.scrollHeight;
+}
+
+function addMsg(m) {
+  const d = document.createElement('div');
+  const me = m.sid === socket.id;
+  d.className = 'm' + (me ? ' me' : '');
+  d.dataset.id = m.id;
+  const b = document.createElement('b'); b.textContent = m.nick;
+  const p = document.createElement('p'); p.textContent = m.text;
+  const t = document.createElement('time');
+  t.textContent = new Date(m.ts).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+  d.append(b, p, t);
+  push(d, me);
+}
+
+socket.on('msg', addMsg);
+socket.on('expire', id => {
+  const el = document.querySelector('.m[data-id="' + id + '"]');
+  if (!el) return;
+  el.classList.add('gone');
+  setTimeout(() => el.remove(), 380);
+});
+socket.on('sys', s => {
+  if (!room) return;
+  count = s.count; setMeta();
+  const d = document.createElement('div');
+  d.className = 'sys'; d.textContent = s.text;
+  push(d);
+});
+socket.on('connect', () => { if (room) join(room.code, true); });
+
+$('#openCreate').onclick = () => {
+  const f = $('#createForm');
+  f.hidden = !f.hidden;
+  if (!f.hidden) $('#rname').focus();
+};
+$('#createForm').onsubmit = e => {
+  e.preventDefault();
+  socket.emit('create', { name: $('#rname').value, ttl: $('#ttl').value, isPublic: $('#pub').checked }, res => join(res.code));
+};
+$('#joinForm').onsubmit = e => {
+  e.preventDefault();
+  const c = $('#code').value.trim();
+  if (c) join(c);
+};
+$('#sendForm').onsubmit = e => {
+  e.preventDefault();
+  const t = $('#text').value.trim();
+  if (!t) return;
+  socket.emit('msg', t);
+  $('#text').value = '';
+};
+$('#back').onclick = () => { socket.emit('leave'); showHome(); };
+$('#share').onclick = () => {
+  const url = location.origin + '/#' + room.code;
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+    .then(() => toast('คัดลอกลิงก์แล้ว'), () => toast('รหัสห้อง: ' + room.code));
+};
+
+let st;
+async function search() {
+  if ($('#home').hidden) return;
+  try {
+    const r = await fetch('/api/rooms?q=' + encodeURIComponent($('#q').value));
+    const list = await r.json();
+    const ul = $('#list');
+    ul.innerHTML = '';
+    if (!list.length) {
+      const e = document.createElement('li');
+      e.className = 'empty';
+      e.textContent = $('#q').value ? 'ไม่พบห้องที่ตรงกับคำค้นหา' : 'ยังไม่มีห้องสาธารณะ สร้างห้องแรกได้เลย';
+      ul.append(e);
+      return;
+    }
+    list.forEach(x => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = x.name;
+      const s = document.createElement('small'); s.textContent = x.count + ' คน · ' + x.code;
+      b.append(n, s);
+      b.onclick = () => join(x.code);
+      li.append(b);
+      ul.append(li);
+    });
+  } catch (e) {}
+}
+$('#q').oninput = () => { clearTimeout(st); st = setTimeout(search, 250); };
+setInterval(search, 10000);
+
+const h = location.hash.slice(1);
+if (h) { $('#code').value = h; socket.once('connect', () => join(h)); }
+search();
+</script>
+</body>
+</html>
